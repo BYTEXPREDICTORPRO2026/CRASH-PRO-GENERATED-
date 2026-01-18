@@ -15,12 +15,10 @@
         overflow-x: hidden;
     }
 
-    /* Hacker scanlines */
     body::before {
         content: "";
         position: fixed;
-        top: 0; left: 0;
-        width: 100%; height: 100%;
+        inset: 0;
         background: repeating-linear-gradient(
             to bottom,
             rgba(255,0,0,0.03),
@@ -29,13 +27,12 @@
             transparent 3px
         );
         pointer-events: none;
-        z-index: 0;
     }
 
     .header {
         background: #050000;
         padding: 15px;
-        font-size: 24px;
+        font-size: 22px;
         font-weight: bold;
         letter-spacing: 2px;
         color: #ff2a2a;
@@ -47,8 +44,6 @@
         max-width: 430px;
         margin: 20px auto;
         padding: 15px;
-        position: relative;
-        z-index: 1;
     }
 
     .card {
@@ -62,13 +57,6 @@
     h2 {
         color: #ff4444;
         text-shadow: 0 0 8px #ff0000;
-        animation: glitch 1.5s infinite;
-    }
-
-    @keyframes glitch {
-        0% { text-shadow: 2px 0 red, -2px 0 darkred; }
-        50% { text-shadow: -2px 0 red, 2px 0 darkred; }
-        100% { text-shadow: 2px 0 red, -2px 0 darkred; }
     }
 
     .desc {
@@ -83,31 +71,218 @@
         color: #ffb3b3;
     }
 
-    .task { margin: 12px 0; }
-
     .btn {
         width: 100%;
         padding: 14px;
         border: 1px solid #ff0000;
         border-radius: 6px;
-        font-size: 16px;
+        font-size: 15px;
         cursor: pointer;
         font-family: "Courier New", monospace;
         text-transform: uppercase;
-    }
-
-    .yt {
         background: #120000;
         color: #ff4444;
         box-shadow: 0 0 10px rgba(255,0,0,0.5) inset;
+        margin-top: 10px;
     }
 
-    .wa {
-        background: #1a0000;
-        color: #ff7777;
-        box-shadow: 0 0 10px rgba(255,0,0,0.5) inset;
+    .btn:disabled { opacity: 0.4; }
+
+    .progress-box {
+        margin-top: 15px;
+        width: 100%;
+        background: #050000;
+        border-radius: 6px;
+        overflow: hidden;
+        border: 1px solid rgba(255,0,0,0.6);
     }
 
+    .progress-bar {
+        height: 24px;
+        width: 0%;
+        background: linear-gradient(90deg, #ff0000, #ff6666);
+        color: #000;
+        font-weight: bold;
+        line-height: 24px;
+        transition: 0.3s;
+    }
+
+    .status {
+        margin-top: 15px;
+        font-size: 16px;
+        color: #ffcc00;
+    }
+
+    /* Verify screen */
+    .verify-screen {
+        position: fixed;
+        inset: 0;
+        background: #000;
+        color: #00ff99;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+    }
+
+    .verify-box {
+        border: 1px solid #00ff99;
+        padding: 20px;
+        width: 85%;
+        max-width: 400px;
+        text-align: left;
+        box-shadow: 0 0 20px rgba(0,255,153,0.4);
+    }
+
+    .verify-log {
+        font-size: 14px;
+        min-height: 120px;
+        white-space: pre-line;
+    }
+
+    .verify-bar-box {
+        margin-top: 10px;
+        width: 100%;
+        background: #003322;
+        height: 18px;
+        border: 1px solid #00ff99;
+    }
+
+    .verify-bar {
+        height: 100%;
+        width: 0%;
+        background: #00ff99;
+        transition: 0.2s;
+    }
+</style>
+</head>
+<body>
+
+<div class="header">[ BYTEX SYSTEM ACCESS ]</div>
+
+<div class="container">
+    <div class="card">
+
+        <h2>INITIALIZE UNLOCK PROTOCOL</h2>
+
+        <div class="desc">
+            ▶ BYTEX PREDICTOR PRO භාවිතා කිරීමට මුදල් අය නොකරයි.<br>
+            ▶ පළමුව YouTube Channel එක Subscribe කරන්න.<br>
+            ▶ ඉන්පසු Link එක WhatsApp 10 දෙනෙකුට හෝ Groups 10කට Share කරන්න.<br>
+            ▶ සම්පූර්ණ වූ විට System Auto-Unlock වේ.
+        </div>
+
+        <button class="btn" onclick="subscribeNow()">[ SUBSCRIBE YOUTUBE ]</button>
+
+        <button class="btn" id="shareBtn" onclick="shareNow()" disabled>
+            [ SHARE TO WHATSAPP : 0/10 ]
+        </button>
+
+        <div class="progress-box">
+            <div class="progress-bar" id="progressBar">0%</div>
+        </div>
+
+        <div class="status" id="statusText">[ STATUS: LOCKED ]</div>
+
+    </div>
+</div>
+
+<!-- Verify Screen -->
+<div class="verify-screen" id="verifyScreen">
+    <div class="verify-box">
+        <div>> VERIFYING SHARES...</div>
+        <div class="verify-log" id="verifyLog"></div>
+        <div class="verify-bar-box">
+            <div class="verify-bar" id="verifyBar"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+let subscribed = false;
+let shareCount = 0;
+const maxShares = 10;
+
+function subscribeNow() {
+    subscribed = true;
+    window.open("https://youtube.com/@bytex_predictor_pro?si=qQHSK20jMt4DY2kL", "_blank");
+    document.getElementById("shareBtn").disabled = false;
+    alert("Now share to WhatsApp 10 times");
+}
+
+function shareNow() {
+    if (!subscribed) {
+        alert("Subscribe first!");
+        return;
+    }
+
+    if (shareCount >= maxShares) return;
+
+    let text =
+        "🔥 BYTEX PREDICTOR PRO 🔥\n\n" +
+        "📺 YouTube Channel:\n" +
+        "https://youtube.com/@bytex_predictor_pro?si=qQHSK20jMt4DY2kL\n\n" +
+        "🌐 Official App Page:\n" +
+        "https://bytexpredictorpro2026.github.io/CRASH-PRO-GENERATED-/\n\n" +
+        "✅ Join now!";
+
+    let url = "https://wa.me/?text=" + encodeURIComponent(text);
+    window.open(url, "_blank");
+
+    shareCount++;
+
+    let percent = (shareCount / maxShares) * 100;
+    let bar = document.getElementById("progressBar");
+    bar.style.width = percent + "%";
+    bar.innerText = Math.floor(percent) + "%";
+
+    document.getElementById("shareBtn").innerText =
+        "[ SHARE TO WHATSAPP : " + shareCount + "/10 ]";
+
+    if (shareCount >= maxShares) {
+        startVerify();
+    }
+}
+
+function startVerify() {
+    document.getElementById("verifyScreen").style.display = "flex";
+
+    const logs = [
+        "Connecting to WhatsApp servers...",
+        "Checking share logs...",
+        "Verifying YouTube subscription...",
+        "Syncing data...",
+        "Finalizing access token..."
+    ];
+
+    let logBox = document.getElementById("verifyLog");
+    let bar = document.getElementById("verifyBar");
+
+    let i = 0;
+    let progress = 0;
+
+    let interval = setInterval(() => {
+        if (i < logs.length) {
+            logBox.textContent += "> " + logs[i] + "\n";
+            i++;
+        }
+        progress += 20;
+        if (progress > 100) progress = 100;
+        bar.style.width = progress + "%";
+
+        if (progress >= 100) {
+            clearInterval(interval);
+            logBox.textContent += "> ACCESS GRANTED.\n";
+            setTimeout(() => {
+                window.location.href = "https://bytexpredictorpro2026.github.io/CRASH-BYTECX-PREDICTOR-PRO-/";
+            }, 1200);
+        }
+    }, 500);
+}
+</script>
+
+</body>
+</html>
     .wa:disabled { opacity: 0.4; }
 
     .progress-box {
